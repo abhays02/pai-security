@@ -70,3 +70,14 @@ signature, decompression, EXIF, AI-model or pixel manipulation checks are perfor
 The parser bounds are 16 MiB selected file, 128 structural chunks/segments and 64 KiB
 metadata payload. Unsupported formats are selection hints only. Fixtures exercise container
 metadata, not decoded images. No origin or edit verdict is established by missing evidence.
+
+## Optional public report verifier
+
+Three standalone Node tests passed on the same cloud environment:
+
+```sh
+cd verify
+node --test test-verification-only.cjs
+```
+
+Only ephemeral generated test keys were used. The verifier accepts a separately trusted SPKI public key and fingerprint and distinguishes current nonce/time-window verification from archival signature integrity. No real signing key, deployed signing service, private detector rules, raw file upload or authenticity claim is included.

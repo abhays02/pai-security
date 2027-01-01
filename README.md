@@ -57,6 +57,10 @@ python3 tests/web_quick_check_browser.py
 
 See [release notes](docs/VERIFICATION.md) for actual tests and scope.
 
+### Optional signed-report verification
+
+The independent [offline report verifier](verify/README-VERIFICATION.md) verifies Ed25519 report integrity with an independently trusted public key and fingerprint. It does not perform signing, contain private detector rules or establish file authenticity. The private assessment service is separate and is not deployed; this utility requires a legitimately signed report and trusted public key. The local browser scanner does not contact it.
+
 Use only files you own or are authorized to examine. Prefer a clean offline
 analysis machine for suspicious files. Do not use a compromised computer for
 password changes or install tools blindly to recover it. Keep built-in

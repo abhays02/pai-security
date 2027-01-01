@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="170" viewBox="0 0 520 170" role="img" aria-label="PAI Security">
+ <rect x="5" y="5" width="510" height="160" rx="21" fill="#F8FBFF" stroke="#B8C5D8" stroke-width="1.5"/>
+ <g fill="#0B101D" fill-rule="evenodd">
+  <path d="M37 42h48c25 0 41 13 41 35S110 113 85 113H61v20H37zm24 20v31h22c12 0 18-5 18-16s-6-15-18-15z"/>
+  <path d="M154 42h27l37 91h-26l-7-19h-36l-7 19h-25zm2 53h22l-11-29z"/>
+  <path d="M229 42h25v91h-25z"/>
+ </g>
+ <circle cx="277" cy="123" r="10" fill="#3BA8F6"/>
+ <path d="M305 46v82" stroke="#C8D3E4" stroke-width="2"/>
+ <text x="325" y="82" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="2.5" fill="#546477">PAI FAMILY</text>
+ <text x="325" y="109" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="1" fill="#0B101D">SECURITY</text>
+</svg>

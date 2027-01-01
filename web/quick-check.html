@@ -4,35 +4,63 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>PAI Security | Quick file check</title>
+<title>PAI Security — Local inspection</title>
 <style>
-:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0e171b;color:#e9f3f0}
-body{margin:0;padding:24px;max-width:720px;margin-inline:auto}
-h1{font-size:2.2rem;line-height:1.05;letter-spacing:-.05em;margin:10px 0}
-p{line-height:1.5;color:#b8cbc5}
-small{color:#98b5ad}
-.panel{background:#152428;border:1px solid #32524c;padding:20px;border-radius:16px;margin:22px 0}
-.badge{color:#a8e7c6;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase}
-button,input{font:inherit}
-button{background:#a8e7c6;color:#123027;border:0;border-radius:10px;padding:12px 20px;font-weight:700;margin-top:16px}
-button:disabled{opacity:.45}
-input{width:100%;margin-top:10px}
-pre{font: .85rem/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#e3f1ed}
+:root{color-scheme:dark;--background:#0B101D;--surface:#111A2A;--raised:#1C2B40;--text:#F1F5FA;--muted:#ACBDD2;--border:#34455B;--accent:#9BD5FF;--dark:#0B101D;--warning:#F2CC90;--focus:#C0E6FF;--radius:16px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--background);color:var(--text)}
+*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45}button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:5px}button:not(:disabled):hover{filter:brightness(1.14)}.shell{max-width:1320px;margin:auto;padding:0 clamp(16px,4vw,56px) 24px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0 20px;border-bottom:1px solid var(--border)}.brand{display:flex;align-items:center;gap:11px;font-size:1.2rem;font-weight:650;letter-spacing:-.035em}.brand svg{width:154px;height:auto;display:block}.tag{font-size:.75rem;color:var(--accent);letter-spacing:.09em;text-transform:uppercase}.top-right{display:flex;align-items:center;gap:14px;color:var(--muted)}.status-mark{width:7px;height:7px;display:inline-block;background:var(--accent);border-radius:50%;margin-right:7px;box-shadow:none}.small-button{border:1px solid var(--border);border-radius:7px;color:var(--text);background:transparent;padding:10px 13px}.hero{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:32px;padding:54px 0 40px}.hero-copy h1{font-size:clamp(2.7rem,5.7vw,5.3rem);line-height:.96;letter-spacing:-.065em;margin:18px 0 20px;font-weight:640;max-width:700px}.hero-copy p{font-size:1.03rem;max-width:630px;line-height:1.6;color:var(--muted)}.hero-art{height:235px;display:grid;place-items:center;overflow:hidden;position:relative;background:none}.platform{width:245px;height:103px;background:#CBD6E6;border:1px solid #9CB0C9;transform:perspective(500px) rotateX(54deg) rotateZ(-9deg);box-shadow:-12px 12px 0 #51647E,-18px 18px 0 #25364B,-20px 26px 40px #0008;position:absolute;border-radius:24px;top:80px}.platform:after{content:"";position:absolute;inset:15px;border:1px solid #B6C6DA;border-radius:16px}.art-mark{position:absolute;width:292px;height:auto;top:31px;filter:drop-shadow(0 14px 5px #00000070);animation:lift .8s cubic-bezier(.22,.7,.3,1) both}.hero-art span{position:absolute;bottom:3px;font-size:.69rem;color:var(--muted);letter-spacing:.18em;text-transform:uppercase}
+@keyframes lift{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px}.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:clamp(18px,3vw,32px);min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--border);padding-bottom:15px;margin-bottom:22px}.panel h2{font-size:1.25rem;letter-spacing:-.035em;margin:0}.number{font:0.78rem ui-monospace,monospace;color:var(--muted)}.filebox{border:1px dashed #536C8B;background:#0E1725;border-radius:10px;padding:20px;margin:14px 0;min-width:0}.filebox label{display:block;font-size:.93rem;font-weight:650}.filebox input{margin:12px 0 8px;display:block;max-width:100%;width:100%;color:var(--muted);font-size:.84rem}.filebox input::file-selector-button{background:var(--raised);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:9px;margin-right:9px;cursor:pointer}small, .muted{color:var(--muted);line-height:1.5}.primary{border:0;border-radius:8px;background:var(--accent);color:var(--dark);padding:13px 20px;font-weight:750;width:100%;min-height:48px}.facts{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.facts span{font-size:.75rem;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:5px 8px}.result-summary{font-size:1.45rem;font-weight:650;letter-spacing:-.035em;margin:0 0 8px;color:var(--text);overflow-wrap:anywhere}.result-summary[data-state="review"]{color:var(--warning)}pre{font:.78rem/1.6 ui-monospace,SFMono-Regular,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#0C1422;border-radius:8px;border:1px solid #34455B;padding:16px;min-height:120px;margin:16px 0;color:#DEE9F7}details{margin:12px 0}summary{cursor:pointer;color:var(--accent);font-size:.88rem}.panel p{line-height:1.6;margin:5px 0;color:var(--muted);font-size:.9rem}.foot{border-top:1px solid var(--border);margin-top:22px;padding:16px 0;color:var(--muted);font-size:.82rem;line-height:1.5;display:flex;justify-content:space-between;gap:24px}.intro{position:fixed;inset:0;background:#0B101D;z-index:5;display:grid;place-items:center;text-align:center;padding:20px}.intro[hidden]{display:none}.intro .big svg{width:min(340px,80vw);height:auto;animation:lift .65s ease-out both}.intro h2{font-size:2rem;letter-spacing:-.04em;margin:12px 0 4px}.intro p{color:var(--muted)}.intro button{position:absolute;bottom:24px;right:24px}
+@media(max-width:760px){.brand svg{width:clamp(108px,40vw,148px)}.brand{gap:7px}.top{gap:8px}.top-right{gap:8px}.small-button{padding:9px 11px}.hero{grid-template-columns:1fr;padding:35px 0 25px;gap:4px}.hero-art{height:160px}.art-mark{width:214px;height:auto;top:14px}.platform{width:180px;height:70px;top:49px}.hero-copy h1{font-size:clamp(2.6rem,10vw,4.2rem)}.workspace{grid-template-columns:1fr}.top-right .offline{display:none}.foot{flex-direction:column;gap:7px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="badge">PAI Security · 0.1 experimental</div>
-<h1>Quick file check</h1>
-<p>Inspect one file without opening or running it. This is an offline indicator check, not an antivirus verdict or a whole-phone scan.</p>
-<div class="panel">
-<label for="file"><strong>Select a file</strong></label>
-<input id="file" type="file">
-<small>Maximum 16 MiB. No upload, no network access, no automatic changes.</small><br>
-<button id="run" disabled>Check file</button>
+<div class="intro" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="intro-title"><div class="big"><svg xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 520 170" aria-hidden="true" focusable="false">
+ <rect x="5" y="5" width="510" height="160" rx="21" fill="#F8FBFF" stroke="#B8C5D8" stroke-width="1.5"/>
+ <g fill="#0B101D" fill-rule="evenodd">
+  <path d="M37 42h48c25 0 41 13 41 35S110 113 85 113H61v20H37zm24 20v31h22c12 0 18-5 18-16s-6-15-18-15z"/>
+  <path d="M154 42h27l37 91h-26l-7-19h-36l-7 19h-25zm2 53h22l-11-29z"/>
+  <path d="M229 42h25v91h-25z"/>
+ </g>
+ <circle cx="277" cy="123" r="10" fill="#3BA8F6"/>
+ <path d="M305 46v82" stroke="#C8D3E4" stroke-width="2"/>
+ <text x="325" y="82" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="2.5" fill="#546477">PAI FAMILY</text>
+ <text x="325" y="109" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="1" fill="#0B101D">SECURITY</text>
+</svg><h2 id="intro-title">PAI Security</h2><p>Inspect. Understand. Stay in control.</p></div><button id="skip" class="small-button">Skip intro</button></div>
+<div class="shell" id="app">
+<header class="top"><div class="brand" role="img" aria-label="PAI Security version 0.2"><svg xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 520 170" aria-hidden="true" focusable="false">
+ <rect x="5" y="5" width="510" height="160" rx="21" fill="#F8FBFF" stroke="#B8C5D8" stroke-width="1.5"/>
+ <g fill="#0B101D" fill-rule="evenodd">
+  <path d="M37 42h48c25 0 41 13 41 35S110 113 85 113H61v20H37zm24 20v31h22c12 0 18-5 18-16s-6-15-18-15z"/>
+  <path d="M154 42h27l37 91h-26l-7-19h-36l-7 19h-25zm2 53h22l-11-29z"/>
+  <path d="M229 42h25v91h-25z"/>
+ </g>
+ <circle cx="277" cy="123" r="10" fill="#3BA8F6"/>
+ <path d="M305 46v82" stroke="#C8D3E4" stroke-width="2"/>
+ <text x="325" y="82" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="2.5" fill="#546477">PAI FAMILY</text>
+ <text x="325" y="109" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="1" fill="#0B101D">SECURITY</text>
+</svg><span class="tag">/ 0.2</span></div><div class="top-right"><span class="offline"><i class="status-mark"></i>Local only</span><button id="replay" class="small-button">Replay intro</button></div></header>
+<main>
+<section class="hero"><div class="hero-copy"><span class="tag">File inspection / experimental preview</span><h1>Know what<br>you’re opening.</h1><p>Inspect one file without running it. Identify supported file and text indicators on this device, without uploading anything.</p></div><div class="hero-art" aria-hidden="true"><div class="platform"></div><div class="art-mark"><svg xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 520 170" aria-hidden="true" focusable="false">
+ <rect x="5" y="5" width="510" height="160" rx="21" fill="#F8FBFF" stroke="#B8C5D8" stroke-width="1.5"/>
+ <g fill="#0B101D" fill-rule="evenodd">
+  <path d="M37 42h48c25 0 41 13 41 35S110 113 85 113H61v20H37zm24 20v31h22c12 0 18-5 18-16s-6-15-18-15z"/>
+  <path d="M154 42h27l37 91h-26l-7-19h-36l-7 19h-25zm2 53h22l-11-29z"/>
+  <path d="M229 42h25v91h-25z"/>
+ </g>
+ <circle cx="277" cy="123" r="10" fill="#3BA8F6"/>
+ <path d="M305 46v82" stroke="#C8D3E4" stroke-width="2"/>
+ <text x="325" y="82" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="2.5" fill="#546477">PAI FAMILY</text>
+ <text x="325" y="109" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="1" fill="#0B101D">SECURITY</text>
+</svg></div><span>PAI FAMILY / LOCAL INSPECTION</span></div></section>
+<div class="workspace">
+<section class="panel" aria-labelledby="scan-heading"><div class="panel-head"><h2 id="scan-heading">Quick file check</h2><span class="number">01 / INPUT</span></div><p>Choose a single file to inspect supported file, text and PNG/JPEG image-metadata indicators.</p><div class="filebox"><label for="file">Select a file</label><input id="file" type="file"><small>Maximum 16 MiB. Your file remains on this device.</small></div><button id="run" class="primary" disabled>Check file</button><div class="facts"><span>Read-only</span><span>No network</span><span>No automatic changes</span></div></section>
+<section class="panel" aria-labelledby="evidence-heading"><div class="panel-head"><h2 id="evidence-heading">Inspection report</h2><span class="number">02 / OUTPUT</span></div><div id="summary" class="result-summary" data-state="empty">Not started</div><p id="report-note">Select and check a file to see evidence here.</p><pre id="result" aria-live="polite">Nothing inspected yet.</pre><button id="download" class="small-button" disabled aria-describedby="hash-warning">Download JSON report</button><p id="hash-warning">A SHA-256 fingerprint can identify the file. Share a report only with someone you trust.</p><details><summary>What this check covers</summary><p>Filename extensions, selected header mismatches, limited text instruction indicators, and PNG/JPEG metadata provenance indicators. Image metadata can declare AI/synthetic origin, name editing software, or contain unverified provenance markers. Absence of metadata does not establish origin. No pixel-level manipulation detection. SHA-256 may be unavailable in some browsers. No malware verdict, full device scan, or AI model is included.</p></details></section>
 </div>
-<div class="panel"><strong>Results</strong><pre id="result" aria-live="polite">Nothing inspected yet.</pre></div>
-<p>Keep built-in antivirus enabled. The full Python toolkit additionally inspects APK and ZIP archive metadata. A clean-looking result does not prove safety.</p>
+</main>
+<footer class="foot"><span>Experimental browser preview. Keep built-in antivirus enabled; no supported indicators does not prove safety.</span><span>PAI Security / offline utility</span></footer>
+</div>
 <script>
+
 const LIMIT=16*1024*1024;
 async function check(name, bytes) {
   if(bytes.length>LIMIT) return {status:"Not inspected",reason:"File exceeds size limit."};
@@ -57,18 +85,153 @@ async function check(name, bytes) {
   }
   return {status:findings.length?"Review indicators":"No supported indicators",bytes:bytes.length,sha256,findings,notice:"Limited metadata and text pattern checks. No malware verdict. Hash may be unavailable in this browser."};
 }
-if(typeof document!=="undefined"){
- const input=document.getElementById("file"),run=document.getElementById("run"),out=document.getElementById("result");
- input.addEventListener("change",()=>{run.disabled=!input.files.length;out.textContent="Ready to check selected file.";});
- run.addEventListener("click",async()=>{
-   const file=input.files[0]; if(!file)return;
-   if(file.size>LIMIT){out.textContent="Not inspected: file exceeds 16 MiB.";return;}
-   run.disabled=true;out.textContent="Checking…";
-   try{out.textContent=JSON.stringify(await check(file.name,new Uint8Array(await file.arrayBuffer())),null,2);}
-   catch(e){out.textContent="Not inspected: file could not be read.";}
-   finally{run.disabled=!input.files.length;}
- });
+// UI controller: raw file content and file names are never rendered or included in the report.
+// IMAGE PROVENANCE START
+function inspectImageMetadata(name, bytes) {
+ const FILE_LIMIT=16*1024*1024, META_LIMIT=64*1024, SEGMENT_LIMIT=128;
+ const PNG=[137,80,78,71,13,10,26,10];
+ const png=PNG.every((v,i)=>bytes[i]===v), jpeg=bytes[0]===255&&bytes[1]===216;
+ if(!png&&!jpeg&&!/\.(png|jpe?g|webp|gif|heic|heif|avif|tiff?|bmp|svg|ico|raw)$/i.test(name))return null;
+ const format=png?"PNG":jpeg?"JPEG":"Unknown";
+ const NOTICE="Only selected literal metadata fields are recognized; namespaces, XML structure and claims are not fully validated. Metadata declarations can be missing, removed, altered or fabricated. No pixel or AI-model analysis, authenticity verdict or signature validation.";
+ const results=new Set(), limits=new Set();let spent=0,segments=0,ended=false,xmpPresent=false;
+ const labels={
+  ai_origin_declaration:"A supported literal metadata field declares an AI-trained generated digital source type. This is an unverified claim.",
+  ai_edit_declaration:"A supported literal metadata field declares a composite with AI-trained generated media. This is an unverified AI-edit claim.",
+  editing_software_metadata:"Metadata names a recognized image editing tool. This does not establish that pixels were manipulated.",
+  unverified_provenance_marker:"A supported provenance-related metadata marker is present. Its claims and signatures are not verified."
+ };
+ function output(status,coverage){return {format,status,indicators:Object.keys(labels).filter(k=>results.has(k)).map(code=>({code,description:labels[code]})),coverage,notice:NOTICE};}
+ if(bytes.length>FILE_LIMIT)return output("not_inspected","File exceeds the 16 MiB limit.");
+ if(!png&&!jpeg)return output("not_inspected","Image selection hint only. No supported PNG/JPEG header; origin unknown.");
+ const latin=new TextDecoder("latin1"),utf8=new TextDecoder("utf-8",{fatal:true});
+ function ascii(start,end){return latin.decode(bytes.subarray(start,end));}
+ function reserve(n){if(n>META_LIMIT-spent){limits.add("Metadata byte limit reached.");return false;}spent+=n;return true;}
+ function zero(start,end){for(let i=start;i<end;i++)if(bytes[i]===0)return i;return -1;}
+ function source(v){const k=v.trim().replace(/^https?:\/\/cv\.iptc\.org\/newscodes\/digitalsourcetype\//i,"");if(/^trainedAlgorithmicMedia$/i.test(k))results.add("ai_origin_declaration");else if(/^compositeWithTrainedAlgorithmicMedia$/i.test(k))results.add("ai_edit_declaration");}
+ function editor(v){if(/^(?:adobe\s+photoshop(?:\s|$)|adobe\s+lightroom(?:\s|$)|gimp(?:\s|$)|affinity\s+photo(?:\s|$)|paint\.net(?:\s|$)|krita(?:\s|$)|pixelmator(?:\s|$)|snapseed(?:\s|$))/i.test(v.trim()))results.add("editing_software_metadata");}
+ function xmp(text){
+  xmpPresent=true;
+  // Recognize a restricted literal XML subset. Never evaluate entities or resolve namespaces.
+  // Remove comments, CDATA and processing instructions before matching element boundaries.
+  if(/<!DOCTYPE|<!ENTITY/i.test(text)){limits.add("Unsupported XMP declaration skipped.");return;}
+  const token=/<!--|<!\[CDATA\[|<\?/g;let cursor=0,parts=[],m;
+  while((m=token.exec(text))){
+   const endToken=m[0]==="<!--"?"-->":m[0]==="<!"+"[CDATA["?"]]>":"?>";
+   const end=text.indexOf(endToken,token.lastIndex);
+   if(end<0){limits.add("Incomplete XMP markup skipped.");return;}
+   parts.push(text.slice(cursor,m.index));parts.push(" ");cursor=end+endToken.length;token.lastIndex=cursor;
+  }
+  parts.push(text.slice(cursor));const xml=parts.join("");
+  const tags=/<([A-Za-z_][\w.:-]*)\b((?:\s+[A-Za-z_][\w.:-]*\s*=\s*(?:"[^"<>]*"|'[^'<>]*'))*)\s*(\/?)>/g;
+  const attr=/([A-Za-z_][\w.:-]*)\s*=\s*(?:"([^"<>]*)"|'([^'<>]*)')/g;
+  for(const tag of xml.matchAll(tags)){
+   const attrs=new Map();for(const v of tag[2].matchAll(attr))attrs.set(v[1],v[2]??v[3]);
+   if(tag[1]==="rdf:Description"){
+    if(attrs.has("Iptc4xmpExt:DigitalSourceType"))source(attrs.get("Iptc4xmpExt:DigitalSourceType"));
+    if(attrs.has("xmp:CreatorTool"))editor(attrs.get("xmp:CreatorTool"));
+   }
+   if(tag[1]==="Iptc4xmpExt:DigitalSourceType"||tag[1]==="xmp:CreatorTool"){
+    const literal=attrs.get("rdf:resource")||(!tag[3]&&xml.slice(tag.index+tag[0].length,tag.index+tag[0].length+320).match(/^([^<>]{1,256})<\/([A-Za-z_][\w.:-]*)>/));
+    const value=typeof literal==="string"?literal:literal&&literal[2]===tag[1]?literal[1]:null;
+    if(value){if(tag[1]==="xmp:CreatorTool")editor(value);else source(value);}
+   }
+  }
+ }
+ function field(k,value){const key=k.trim().toLowerCase();if(key==="digital source type"||key==="digitalsourcetype")source(value);else if(key==="software"||key==="creatortool")editor(value);else if(key==="xml:com.adobe.xmp"){xmp(value);}}
+ function pngText(type,start,end){
+  if(!reserve(end-start))return;
+  const sep=zero(start,end);if(sep<0||sep-start<1||sep-start>79){limits.add("Malformed text metadata skipped.");return;}
+  const key=ascii(start,sep);let valueStart=sep+1;
+  if(type==="iTXt"){
+   if(end-valueStart<2){limits.add("Malformed text metadata skipped.");return;}
+   const flag=bytes[valueStart],method=bytes[valueStart+1];valueStart+=2;
+   if(key.toLowerCase()==="xml:com.adobe.xmp")xmpPresent=true;
+   if(flag!==0||method!==0){limits.add("Compressed or unsupported text metadata skipped.");return;}
+   const lang=zero(valueStart,end);if(lang<0){limits.add("Malformed text metadata skipped.");return;}
+   const translated=zero(lang+1,end);if(translated<0){limits.add("Malformed text metadata skipped.");return;}valueStart=translated+1;
+  }
+  try{field(key,(type==="iTXt"?utf8:latin).decode(bytes.subarray(valueStart,end)));}
+  catch(e){limits.add("Invalid text metadata skipped.");}
+ }
+ if(png){
+  let pos=8;
+  while(pos<bytes.length&&segments++<SEGMENT_LIMIT){
+   if(bytes.length-pos<12){limits.add("Malformed or truncated PNG chunk.");break;}
+   const len=(bytes[pos]*16777216)+(bytes[pos+1]<<16)+(bytes[pos+2]<<8)+bytes[pos+3];
+   const type=ascii(pos+4,pos+8),start=pos+8,end=start+len;
+   if(len>bytes.length-start-4){limits.add("Malformed or truncated PNG chunk.");break;}
+   if(type==="tEXt"||type==="iTXt")pngText(type,start,end);
+   else if(type==="zTXt")limits.add("Compressed text metadata skipped.");
+   else if(type==="caBX")results.add("unverified_provenance_marker");
+   pos=end+4;if(type==="IEND"){if(len!==0)limits.add("Malformed PNG end chunk.");else ended=true;break;}
+  }
+ }else{
+  let pos=2;const XMP="http://ns.adobe.com/xap/1.0/\0";
+  while(pos<bytes.length&&segments++<SEGMENT_LIMIT){
+   if(bytes[pos++]!==255){limits.add("Malformed JPEG marker.");break;}
+   // Bound FF fill scanning as part of the structural limit.
+   let fill=0;while(pos<bytes.length&&bytes[pos]===255&&fill<SEGMENT_LIMIT){pos++;fill++;}
+   if(fill===SEGMENT_LIMIT){limits.add("Structural marker limit reached.");break;}
+   if(pos>=bytes.length){limits.add("Truncated JPEG marker.");break;}const marker=bytes[pos++];
+   if(marker===217){ended=true;break;}
+   if(marker===0||marker===216||marker===1||marker>=208&&marker<=215){limits.add("Unsupported JPEG marker before image data.");break;}
+   if(bytes.length-pos<2){limits.add("Truncated JPEG segment.");break;}
+   const len=bytes[pos]*256+bytes[pos+1],start=pos+2,end=pos+len;
+   if(len<2||end>bytes.length){limits.add("Malformed or truncated JPEG segment.");break;}
+   if(marker===218){ended=true;break;}
+   if(marker===225&&len-2>=XMP.length&&ascii(start,start+XMP.length)===XMP){
+    xmpPresent=true;
+    if(reserve(end-start)){try{xmp(utf8.decode(bytes.subarray(start+XMP.length,end)));}catch(e){limits.add("Invalid XMP metadata skipped.");}}
+   } else if(marker===235&&end-start>=2&&ascii(start,start+2)==="JP"){limits.add("JPEG APP11 JP marker not interpreted; provenance not verified.");}
+   pos=end;
+  }
+ }
+ if(!ended)limits.add("Structural scan incomplete or chunk/segment limit reached.");
+ const coverage=(limits.size?Array.from(limits).join(" "):"Supported uncompressed container metadata inspected; image structure, pixels, other metadata, checksums and signatures not validated.")+(xmpPresent?" XMP metadata present; generic XMP is not an AI or provenance flag.":"");
+ return output(limits.size?"metadata_scan_incomplete":results.size?"indicators_found":"no_supported_metadata_indicators",coverage);
 }
+// IMAGE PROVENANCE END
+const input=document.getElementById("file"),run=document.getElementById("run"),out=document.getElementById("result"),download=document.getElementById("download"),summary=document.getElementById("summary"),note=document.getElementById("report-note");
+let report=null, generation=0, busy=false;
+function reset(title,description,body,state="empty"){
+ report=null; download.disabled=true; summary.textContent=title; summary.dataset.state=state; note.textContent=description; out.textContent=body;
+}
+function present(r){
+ report=r; summary.textContent=r.status==="Review indicators"?"Review indicators":r.image_provenance?.indicators.length?"Review image metadata":r.image_provenance?"Image origin unknown":r.status; summary.dataset.state=r.status==="Review indicators"||r.image_provenance?.indicators.length?"review":"complete";note.textContent=r.status==="Not inspected"?"The local scan was not completed. Review the reason below.":r.image_provenance?"File checks: "+r.status+". Image metadata is not proof of origin or manipulation.":"Review the supported evidence below. This is not an antivirus verdict.";out.textContent=JSON.stringify(r,null,2);download.disabled=false;
+}
+function selectionState(){
+ run.disabled=busy||!input.files.length;
+ if(busy){reset("Finishing previous check","The earlier selection has been discarded. Please wait before checking another file.","Waiting for the previous local check to finish.");return;}
+ reset(input.files.length?"Ready to inspect":"Not started",input.files.length?"Run the local check to generate evidence.":"Select and check a file to see evidence here.",input.files.length?"Ready to check selected file.":"Nothing inspected yet.");
+}
+input.addEventListener("change",()=>{generation++;selectionState();});
+run.addEventListener("click",async()=>{
+ const file=input.files[0];if(busy||!file)return;
+ const token=++generation;
+ if(file.size>LIMIT){present({status:"Not inspected",reason:"File exceeds 16 MiB."});return;}
+ busy=true;run.disabled=true;reset("Checking…","Reading selected file locally.","Checking…");
+ try{
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  const result=await check(file.name,bytes);
+  const provenance=inspectImageMetadata(file.name,bytes);
+  if(provenance)result.image_provenance=provenance;
+  if(token===generation)present(result);
+ }catch(e){if(token===generation)present({status:"Not inspected",reason:"File could not be read."});}
+ finally{busy=false;if(token===generation){run.disabled=!input.files.length;}else{selectionState();}}
+});
+download.addEventListener("click",()=>{
+ if(!report)return;
+ const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)+"\n"],{type:"application/json"}));
+ const a=document.createElement("a");a.href=url;a.download="pai-security-report.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+const intro=document.getElementById("intro"),app=document.getElementById("app"),skip=document.getElementById("skip"),replay=document.getElementById("replay");let timer;
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+function closeIntro(){clearTimeout(timer);intro.hidden=true;app.inert=false;replay.focus({preventScroll:true});}
+function showIntro(manual=false){if(reduced.matches&&!manual)return;clearTimeout(timer);app.inert=true;intro.hidden=false;skip.focus({preventScroll:true});timer=setTimeout(closeIntro,1250);}
+skip.addEventListener("click",closeIntro);replay.addEventListener("click",()=>showIntro(true));
+intro.addEventListener("keydown",e=>{if(e.key==="Escape")closeIntro();if(e.key==="Tab"){e.preventDefault();skip.focus();}});
+reduced.addEventListener("change",()=>{if(reduced.matches&&!intro.hidden)closeIntro();});showIntro();
 </script>
 </body>
 </html>

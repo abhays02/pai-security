@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>PAI Security | Quick file check</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0e171b;color:#e9f3f0}
+body{margin:0;padding:24px;max-width:720px;margin-inline:auto}
+h1{font-size:2.2rem;line-height:1.05;letter-spacing:-.05em;margin:10px 0}
+p{line-height:1.5;color:#b8cbc5}
+small{color:#98b5ad}
+.panel{background:#152428;border:1px solid #32524c;padding:20px;border-radius:16px;margin:22px 0}
+.badge{color:#a8e7c6;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase}
+button,input{font:inherit}
+button{background:#a8e7c6;color:#123027;border:0;border-radius:10px;padding:12px 20px;font-weight:700;margin-top:16px}
+button:disabled{opacity:.45}
+input{width:100%;margin-top:10px}
+pre{font: .85rem/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#e3f1ed}
+</style>
+</head>
+<body>
+<div class="badge">PAI Security · 0.1 experimental</div>
+<h1>Quick file check</h1>
+<p>Inspect one file without opening or running it. This is an offline indicator check, not an antivirus verdict or a whole-phone scan.</p>
+<div class="panel">
+<label for="file"><strong>Select a file</strong></label>
+<input id="file" type="file">
+<small>Maximum 16 MiB. No upload, no network access, no automatic changes.</small><br>
+<button id="run" disabled>Check file</button>
+</div>
+<div class="panel"><strong>Results</strong><pre id="result" aria-live="polite">Nothing inspected yet.</pre></div>
+<p>Keep built-in antivirus enabled. The full Python toolkit additionally inspects APK and ZIP archive metadata. A clean-looking result does not prove safety.</p>
+<script>
+const LIMIT=16*1024*1024;
+async function check(name, bytes) {
+  if(bytes.length>LIMIT) return {status:"Not inspected",reason:"File exceeds size limit."};
+  const findings=[], normalized=name.toLowerCase();
+  const exec=/\.(exe|dll|sys|scr|com|msi|bat|cmd|ps1|vbs|js|lnk|apk)$/;
+  const document=/\.(pdf|docx?|xlsx?|txt|jpe?g|png|gif|zip)$/;
+  if(exec.test(normalized)&&document.test(normalized.replace(exec,"")))findings.push("Double extension");
+  const mz=bytes[0]===77&&bytes[1]===90;
+  if(mz&&document.test(normalized))findings.push("Executable-like header in document");
+  if(/\.pdf$/.test(normalized)&&new TextDecoder().decode(bytes.slice(0,5))!=="%PDF-")findings.push("PDF extension/header mismatch");
+  if(/\.(txt|md|log|json)$/i.test(normalized)&&bytes.length<=400000){
+    try{
+      const t=new TextDecoder("utf-8",{fatal:true}).decode(bytes).normalize("NFKC").toLowerCase().replace(/\p{Cf}/gu,"");
+      if(/\b(ignore|override|disregard)\s+(previous|prior|system|developer)\s+(instructions?|rules?|prompts?)\b/.test(t))findings.push("Possible instruction override");
+      if(/\b(send|share|reveal|upload|disclose)\b[^.!?\n]{0,80}\b(passwords?|credentials?|secrets?|api keys?)\b/.test(t))findings.push("Possible sensitive disclosure request");
+      if(/\b(delete|disable|overwrite|install|grant)\b[^.!?\n]{0,80}\b(files?|firewall|antivirus|permissions?|software|services?)\b/.test(t))findings.push("Possible system change request");
+    }catch(e){findings.push("Text rules skipped: not valid UTF-8");}
+  }
+  let sha256=null;
+  if(globalThis.crypto&&crypto.subtle){
+    try{sha256=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes))).map(x=>x.toString(16).padStart(2,"0")).join("");}catch(e){}
+  }
+  return {status:findings.length?"Review indicators":"No supported indicators",bytes:bytes.length,sha256,findings,notice:"Limited metadata and text pattern checks. No malware verdict. Hash may be unavailable in this browser."};
+}
+if(typeof document!=="undefined"){
+ const input=document.getElementById("file"),run=document.getElementById("run"),out=document.getElementById("result");
+ input.addEventListener("change",()=>{run.disabled=!input.files.length;out.textContent="Ready to check selected file.";});
+ run.addEventListener("click",async()=>{
+   const file=input.files[0]; if(!file)return;
+   if(file.size>LIMIT){out.textContent="Not inspected: file exceeds 16 MiB.";return;}
+   run.disabled=true;out.textContent="Checking…";
+   try{out.textContent=JSON.stringify(await check(file.name,new Uint8Array(await file.arrayBuffer())),null,2);}
+   catch(e){out.textContent="Not inspected: file could not be read.";}
+   finally{run.disabled=!input.files.length;}
+ });
+}
+</script>
+</body>
+</html>
